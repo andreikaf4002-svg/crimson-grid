@@ -204,6 +204,7 @@
 	var/datum/splat/vampire/kindred/owner_splat
 	var/datum/dna/original_dna
 	var/original_name
+	var/original_real_name // CORVAX EDIT ADD
 	var/original_sprite
 	var/original_sprite_greyscale
 	var/list/cached_targets
@@ -264,7 +265,9 @@
 			original_sprite = SPECIES_HUMAN
 			original_sprite_greyscale = TRUE
 
+	original_real_name = owner.real_name // CORVAX EDIT ADD
 	target.dna.copy_dna(owner.dna, 0)
+	owner.real_name = target.real_name // CORVAX EDIT ADD
 	var/datum/splat/vampire/kindred/target_splat = get_kindred_splat(target)
 	if(target_splat?.clan?.alt_sprite)
 		owner.set_body_sprite(target_splat.clan.alt_sprite, target_splat.clan.alt_sprite_greyscale, TRUE)
@@ -286,8 +289,13 @@
 
 /datum/discipline_power/obfuscate/mask_of_a_thousand_faces/deactivate()
 	. = ..()
+	if(!original_dna) // CORVAX EDIT ADD
+		return
 	original_dna.copy_dna(owner.dna, 0)
 	owner.name = original_name
+	owner.real_name = original_real_name // CORVAX EDIT ADD
+	original_real_name = null // CORVAX EDIT ADD
+	QDEL_NULL(original_dna) // CORVAX EDIT ADD
 
 	if(owner_splat.clan && (TRAIT_MASQUERADE_VIOLATING_FACE in owner_splat.clan.subsplat_traits))
 		ADD_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, SUBSPLAT_TRAIT)

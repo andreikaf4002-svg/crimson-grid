@@ -201,6 +201,8 @@
 		var/mob/living/carbon/human/human_guest = astype(guest)
 		if(human_guest?.is_identity_hidden())
 			return null
+		if(user.real_name == guest.real_name) // CORVAX EDIT ADD
+			return guest.real_name // CORVAX EDIT ADD
 		checked_name = guest.real_name
 	return find_known_name(checked_name) // CORVAX EDIT CHANGE - ORIGINAL: return LAZYACCESS(known_names, checked_name)
 
