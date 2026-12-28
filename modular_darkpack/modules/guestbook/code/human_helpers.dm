@@ -44,6 +44,11 @@
 	return lowercase ? LOWER_TEXT(final_string) : final_string
 
 /mob/living/carbon/human/get_generic_name(prefixed = FALSE, lowercase = FALSE)
+	// CORVAX EDIT ADD BEGIN
+	if(mask_generic_name)
+		return lowercase ? mask_generic_name : capitalize(mask_generic_name)
+	// CORVAX EDIT ADD END
+
 	var/noun_gender = get_gender_noun_gender()
 	var/list/words = list()
 	if(visible_adjective)

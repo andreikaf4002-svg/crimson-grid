@@ -1,3 +1,11 @@
+// CORVAX EDIT ADD BEGIN
+/mob/living/carbon/human
+	/// Настоящее имя персонажа до применения Маски тысячи лиц.
+	var/original_real_name
+	/// Описание внешности скопированного персонажа.
+	var/mask_generic_name
+// CORVAX EDIT ADD END
+
 #define COMBAT_COOLDOWN_LENGTH 45 SECONDS
 #define REVEAL_COOLDOWN_LENGTH 15 SECONDS
 
@@ -204,7 +212,6 @@
 	var/datum/splat/vampire/kindred/owner_splat
 	var/datum/dna/original_dna
 	var/original_name
-	var/original_real_name // CORVAX EDIT ADD
 	var/original_sprite
 	var/original_sprite_greyscale
 	var/list/cached_targets
@@ -265,7 +272,9 @@
 			original_sprite = SPECIES_HUMAN
 			original_sprite_greyscale = TRUE
 
-	original_real_name = owner.real_name // CORVAX EDIT ADD
+	var/mob/living/carbon/human/mask_owner = owner // CORVAX EDIT ADD
+	mask_owner.original_real_name = owner.real_name // CORVAX EDIT ADD
+	mask_owner.mask_generic_name = target.get_generic_name(lowercase = TRUE) // CORVAX EDIT ADD
 	target.dna.copy_dna(owner.dna, 0)
 	owner.real_name = target.real_name // CORVAX EDIT ADD
 	var/datum/splat/vampire/kindred/target_splat = get_kindred_splat(target)
@@ -281,6 +290,7 @@
 		owner.set_body_sprite(SPECIES_HUMAN, TRUE, TRUE)
 
 	owner.updateappearance(mutcolor_update = TRUE)
+	mask_owner.update_visible_name() // CORVAX EDIT ADD
 	to_chat(owner, span_notice("Теперь вы выглядите как [target.name]."))
 
 	for(var/mob/living/carbon/human/npc/NPC in GLOB.npc_list)
@@ -290,12 +300,16 @@
 /datum/discipline_power/obfuscate/mask_of_a_thousand_faces/deactivate()
 	. = ..()
 	if(!original_dna) // CORVAX EDIT ADD
-		return
+		return // CORVAX EDIT ADD
 	original_dna.copy_dna(owner.dna, 0)
 	owner.name = original_name
-	owner.real_name = original_real_name // CORVAX EDIT ADD
-	original_real_name = null // CORVAX EDIT ADD
-	QDEL_NULL(original_dna) // CORVAX EDIT ADD
+	// CORVAX EDIT ADD BEGIN
+	var/mob/living/carbon/human/mask_owner = owner
+	owner.real_name = mask_owner.original_real_name
+	mask_owner.original_real_name = null
+	mask_owner.mask_generic_name = null
+	QDEL_NULL(original_dna)
+	// CORVAX EDIT ADD END
 
 	if(owner_splat.clan && (TRAIT_MASQUERADE_VIOLATING_FACE in owner_splat.clan.subsplat_traits))
 		ADD_TRAIT(owner, TRAIT_MASQUERADE_VIOLATING_FACE, SUBSPLAT_TRAIT)

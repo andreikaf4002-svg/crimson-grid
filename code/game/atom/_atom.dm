@@ -965,6 +965,13 @@
 				if(extra_lines)
 					extra_context = "<br><span class='subcontext'>[lmb_rmb_line][ctrl_lmb_ctrl_rmb_line][alt_lmb_alt_rmb_line][shift_lmb_ctrl_shift_lmb_line]</span>"
 
+	// CORVAX EDIT ADD BEGIN
+	if(user == src && ishuman(user))
+		var/mob/living/carbon/human/human_user = user
+		if(human_user.original_real_name)
+			used_name = human_user.original_real_name
+	// CORVAX EDIT ADD END
+
 	used_name = speech_filter_view_text(client, used_name) // CORVAX EDIT ADD - Streamer Mode
 	var/new_maptext
 	if (screentips_enabled == SCREENTIP_PREFERENCE_CONTEXT_ONLY && extra_context == "")

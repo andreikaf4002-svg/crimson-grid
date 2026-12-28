@@ -196,13 +196,26 @@
 	if(guest && !ismob(guest)) // CORVAX EDIT ADD - SECURITY_FIXES
 		return null // CORVAX EDIT ADD - SECURITY_FIXES
 	if(guest)
+		// CORVAX EDIT ADD BEGIN
+		var/mob/living/carbon/human/human_user = astype(user)
+		var/user_real_name = user?.real_name
+
+		if(human_user?.original_real_name)
+			user_real_name = human_user.original_real_name
+
 		if(user == guest)
-			return guest.real_name
+			return user_real_name
+		// CORVAX EDIT ADD END
+
 		var/mob/living/carbon/human/human_guest = astype(guest)
 		if(human_guest?.is_identity_hidden())
 			return null
-		if(user.real_name == guest.real_name) // CORVAX EDIT ADD
-			return guest.real_name // CORVAX EDIT ADD
+
+		// CORVAX EDIT ADD BEGIN
+		if(user_real_name && user_real_name == guest.real_name)
+			return guest.real_name
+		// CORVAX EDIT ADD END
+
 		checked_name = guest.real_name
 	return find_known_name(checked_name) // CORVAX EDIT CHANGE - ORIGINAL: return LAZYACCESS(known_names, checked_name)
 
